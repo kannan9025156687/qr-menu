@@ -1,0 +1,598 @@
+<!doctype html>
+<html lang="ta">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#14120E">
+<title>QR மெனு</title>
+<meta name="description" content="ஒவ்வொரு கடைக்கும் தனி QR மெனு. ஒரு முறை கட்டணம்.">
+<link rel="preconnect" href="https://docs.google.com" crossorigin>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2314120E'/%3E%3Cg fill='%23FBF7EF'%3E%3Crect x='12' y='12' width='14' height='14' rx='3'/%3E%3Crect x='38' y='12' width='14' height='14' rx='3'/%3E%3Crect x='12' y='38' width='14' height='14' rx='3'/%3E%3Crect x='34' y='34' width='7' height='7' rx='2'/%3E%3Crect x='45' y='45' width='7' height='7' rx='2'/%3E%3C/g%3E%3C/svg%3E">
+<style>
+  :root{
+    --bg:#FFFDF8; --card:#FFFFFF; --ink:#17150F; --muted:#6E6659; --line:#E9E1D2;
+    --accent:#9A3412; --accent-soft:#FBEDE3; --dark:#14120E; --cream:#FBF7EF;
+    --shadow:0 1px 2px rgba(23,21,15,.05),0 8px 24px rgba(23,21,15,.06);
+    --r:18px;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html{-webkit-text-size-adjust:100%}
+  body{
+    margin:0;background:var(--bg);color:var(--ink);
+    font-family:system-ui,-apple-system,"Segoe UI","Noto Sans Tamil","Noto Sans",Roboto,Arial,sans-serif;
+    font-size:16px;line-height:1.5;overflow-wrap:anywhere;
+  }
+  a{color:inherit;text-decoration:none}
+  button{font:inherit;color:inherit}
+  .wrap{max-width:720px;margin:0 auto;padding:0 18px}
+  .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+
+  /* ---------- shared bits ---------- */
+  .chip{
+    display:inline-flex;align-items:center;justify-content:center;
+    padding:7px 13px;border-radius:999px;border:1px solid var(--line);
+    background:var(--card);font-size:13px;font-weight:600;line-height:1.2;
+    white-space:nowrap;cursor:pointer;transition:background .15s,border-color .15s,color .15s;
+  }
+  .chip[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:var(--cream)}
+  .btn{
+    display:inline-flex;align-items:center;justify-content:center;gap:9px;
+    min-height:50px;padding:0 20px;border-radius:14px;border:1px solid transparent;
+    font-size:16px;font-weight:700;cursor:pointer;text-align:center;
+  }
+  .btn-solid{background:var(--accent);color:#fff;box-shadow:0 6px 18px rgba(154,52,18,.22)}
+  .btn-ghost{background:var(--card);border-color:var(--line);color:var(--ink)}
+  .ico{width:19px;height:19px;flex:none;display:block}
+
+  /* ================= MENU PAGE ================= */
+  .topbar{
+    position:sticky;top:0;z-index:20;display:flex;align-items:center;justify-content:center;
+    padding:8px 12px;background:rgba(255,253,248,.93);backdrop-filter:blur(10px);
+    border-bottom:1px solid var(--line);
+  }
+  .langs{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;justify-content:center;padding:2px 0;max-width:100%}
+  .langs::-webkit-scrollbar{display:none}
+  .langs .chip{font-size:12px;padding:6px 11px;min-width:auto;flex:none}
+
+  .shophead{padding:26px 0 18px;text-align:center}
+  .mono{
+    width:64px;height:64px;margin:0 auto 12px;border-radius:20px;display:flex;align-items:center;justify-content:center;
+    background:var(--accent-soft);color:var(--accent);font-size:25px;font-weight:800;letter-spacing:-.02em;
+    border:1px solid rgba(0,0,0,.04);
+  }
+  .shophead h1{margin:0;font-size:26px;line-height:1.25;font-weight:800;letter-spacing:-.01em}
+  .shophead .tag{margin:6px 0 0;color:var(--muted);font-size:15px}
+  .shophead .meta{margin:10px 0 0;color:var(--muted);font-size:13px;text-align:center;line-height:1.6}
+  .shophead .meta span{white-space:nowrap}
+
+  .catnav{display:flex;gap:8px;overflow-x:auto;padding:4px 0 14px;scrollbar-width:none}
+  .catnav::-webkit-scrollbar{display:none}
+  .catnav .chip{background:var(--card)}
+
+  .cat{margin:6px 0 26px}
+  .cat h2{
+    margin:0 0 6px;font-size:12px;font-weight:800;letter-spacing:.16em;text-transform:uppercase;
+    color:var(--accent);display:flex;align-items:center;gap:10px;
+  }
+  .cat h2::after{content:"";flex:1;height:1px;background:var(--line)}
+  .items{list-style:none;margin:0;padding:0}
+  .item{padding:13px 0;border-bottom:1px solid var(--line)}
+  .item:last-child{border-bottom:0}
+  .row{display:flex;align-items:baseline;gap:8px}
+  .nm{font-size:18.5px;font-weight:650;line-height:1.4;min-width:0}
+  .dots{flex:1 1 14px;min-width:10px;border-bottom:1.5px dotted #D6CBB8;transform:translateY(-4px)}
+  .pr{font-size:17.5px;font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap}
+  .note{margin-top:3px;color:var(--muted);font-size:13px}
+
+  .shopfoot{padding:8px 0 6px;text-align:center;color:var(--muted);font-size:12px}
+  .shopfoot a{font-weight:700;color:var(--muted);border-bottom:1px solid var(--line)}
+
+  .contactbar{
+    position:fixed;left:0;right:0;bottom:0;z-index:30;display:flex;gap:10px;
+    padding:10px 14px calc(10px + env(safe-area-inset-bottom));
+    background:rgba(255,253,248,.96);backdrop-filter:blur(10px);border-top:1px solid var(--line);
+  }
+  .contactbar .btn{flex:1}
+  .withbar{padding-bottom:calc(84px + env(safe-area-inset-bottom))}
+
+  /* skeleton + error */
+  .sk{padding:8px 0}
+  .sk .l{height:14px;border-radius:7px;background:linear-gradient(90deg,#EFE7D8 25%,#F7F1E6 37%,#EFE7D8 63%);background-size:400% 100%;animation:sh 1.3s ease-in-out infinite;margin:10px 0}
+  .sk .l:nth-child(1){width:45%}.sk .l:nth-child(2){width:88%}.sk .l:nth-child(3){width:72%}.sk .l:nth-child(4){width:80%}
+  @keyframes sh{0%{background-position:100% 0}100%{background-position:0 0}}
+  .msg{padding:40px 0;text-align:center;color:var(--muted)}
+  .msg strong{display:block;color:var(--ink);font-size:17px;margin-bottom:6px}
+  .msg .btn{margin-top:16px}
+
+  /* ================= LANDING PAGE ================= */
+  .hero{background:var(--dark);color:var(--cream);padding:22px 0 34px;position:relative;overflow:hidden}
+  .hero::before{
+    content:"";position:absolute;inset:-40% -30% auto auto;width:340px;height:340px;border-radius:50%;
+    background:radial-gradient(circle,rgba(154,52,18,.55),rgba(154,52,18,0) 68%);
+  }
+  .hero .bar{display:flex;align-items:center;justify-content:space-between;gap:12px;position:relative}
+  .brand{display:flex;align-items:center;gap:9px;font-weight:800;letter-spacing:-.01em}
+  .brand .mk{width:30px;height:30px;border-radius:9px;background:var(--cream);display:flex;align-items:center;justify-content:center}
+  .brand .mk svg{width:17px;height:17px;fill:var(--dark)}
+  .hero .langs{justify-content:flex-end;flex:0 0 auto}
+  .hero .chip{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.18);color:var(--cream)}
+  .hero .chip[aria-pressed="true"]{background:var(--cream);color:var(--dark);border-color:var(--cream)}
+  .hero h1{margin:24px 0 0;font-size:28px;line-height:1.34;font-weight:800;letter-spacing:-.01em;position:relative}
+  .hero .sub{margin:12px 0 0;color:#CFC6B6;font-size:15.5px;max-width:34ch;position:relative}
+
+  .pricecard{
+    margin:-18px 0 0;position:relative;background:var(--card);border:1px solid var(--line);
+    border-radius:var(--r);box-shadow:var(--shadow);padding:20px;text-align:center;
+  }
+  .pricecard .amount{font-size:44px;font-weight:850;letter-spacing:-.03em;line-height:1;font-variant-numeric:tabular-nums}
+  .pricecard .per{margin-top:8px;font-size:14px;color:var(--muted);font-weight:600}
+  .pricecard .nofee{
+    margin:14px auto 0;display:inline-flex;align-items:center;gap:7px;padding:6px 12px;border-radius:999px;
+    background:var(--accent-soft);color:var(--accent);font-size:12.5px;font-weight:700;
+  }
+  .pricecard .pricehint{margin:12px 0 0;font-size:11.5px;color:#9C9384;letter-spacing:.02em}
+
+  section.block{padding:30px 0 0}
+  .block h2{margin:0 0 14px;font-size:12px;font-weight:800;letter-spacing:.16em;text-transform:uppercase;color:var(--accent)}
+  .gets{list-style:none;margin:0;padding:0;display:grid;gap:11px}
+  .gets li{display:flex;gap:11px;align-items:flex-start;font-size:15px;line-height:1.45}
+  .tick{width:20px;height:20px;border-radius:50%;background:var(--accent-soft);color:var(--accent);display:flex;align-items:center;justify-content:center;flex:none;margin-top:1px}
+  .tick svg{width:12px;height:12px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+
+  .shops{display:grid;gap:12px}
+  .shopcard{
+    display:block;padding:15px;border:1px solid var(--line);border-radius:var(--r);
+    background:var(--card);box-shadow:var(--shadow);
+  }
+  .shopcard .top{display:flex;gap:12px;align-items:center}
+  .shopcard .mono{margin:0;width:46px;height:46px;border-radius:14px;font-size:18px;flex:none}
+  .shopcard .txt{min-width:0;flex:1}
+  .shopcard .nm2{font-weight:750;font-size:16px;line-height:1.3}
+  .shopcard .tg{margin-top:3px;font-size:13px;color:var(--muted);line-height:1.35}
+  .shopcard .foot{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:12px;padding-top:11px;border-top:1px solid var(--line)}
+  .shopcard .url{font-size:11.5px;color:var(--muted);font-family:ui-monospace,SFMono-Regular,Menlo,monospace;word-break:break-all;line-height:1.4;min-width:0}
+  .shopcard .go{flex:none;color:var(--accent);font-weight:800;font-size:13px;display:flex;align-items:center;gap:4px;white-space:nowrap}
+  .shopcard .go svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+
+  .steps{list-style:none;margin:0;padding:0;display:grid;gap:14px;counter-reset:s}
+  .steps li{display:flex;gap:12px;align-items:flex-start;font-size:15px;line-height:1.45}
+  .steps .n{
+    width:26px;height:26px;border-radius:9px;background:var(--dark);color:var(--cream);flex:none;
+    display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:800;
+  }
+  .steps b{display:block;font-size:15px}
+  .steps span.s{color:var(--muted);font-size:14px}
+
+  .cta{margin:32px 0 0;padding:22px;border-radius:var(--r);background:var(--dark);color:var(--cream);text-align:center}
+  .cta p{margin:0 0 16px;font-size:15px;color:#CFC6B6}
+  .cta .btn{width:100%;background:var(--cream);color:var(--dark);box-shadow:none}
+
+  .pagefoot{padding:26px 0 34px;text-align:center;color:#9C9384;font-size:12px;line-height:1.7}
+  .pagefoot .fl{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;margin-bottom:8px}
+  .pagefoot a{font-weight:700;color:var(--muted)}
+  /* Tamil and the other Indian scripts read badly with wide letter-spacing and caps */
+  html:not(.en) .cat h2, html:not(.en) .block h2{letter-spacing:.01em;text-transform:none;font-size:13.5px}
+  @media (min-width:560px){
+    .hero h1{font-size:34px}
+    .pricecard .amount{font-size:52px}
+  }
+</style>
+</head>
+<body>
+<div id="app"><div class="wrap"><div class="sk"><div class="l"></div><div class="l"></div><div class="l"></div><div class="l"></div></div></div></div>
+<script>
+(function(){
+'use strict';
+
+/* ============================================================
+   PRICE — the one place it is set for the whole product
+   ============================================================ */
+var PRODUCT = { price: 399, currency: '₹' };
+
+/* ============================================================
+   DATA SOURCE — Google Sheet (onlyfaryou@gmail.com), read-only public
+   ============================================================ */
+var SHEET = {
+  id: '1_6V58tu2HOG9kVkpjmMAo0Krv03uxzJeVM53CSGsfp0',
+  shops: 'shops',
+  categories: 'categories',
+  items: 'items',
+  settings: 'settings'
+};
+var DEFAULT_CONTACT = '9025156687';
+
+/* ============================================================
+   TEXT
+   ============================================================ */
+var T = {
+  ta: {
+    menu:'மெனு', call:'அழை', whatsapp:'வாட்ஸ்அப்', loading:'ஏற்றப்படுகிறது…',
+    errTitle:'மெனு ஏற்ற முடியவில்லை', errBody:'இணைப்பு சரியில்லை. மீண்டும் முயற்சிக்கவும்.', retry:'மீண்டும் முயற்சி',
+    nfTitle:'இந்தக் கடை கிடைக்கவில்லை', nfBody:'லிங்க் சரியா என்று பார்க்கவும்.',
+    pricesNote:'விலைகள் ₹-ல்', menuOf:'மெனு',
+    // landing
+    hero:'உங்கள் கடை மெனு, ஒரு ஸ்கேன்-ல்', heroSub:'QR ஸ்கேன் செய்தால் போதும். வாடிக்கையாளர் உங்கள் மெனுவை அவரவர் மொழியில் பார்ப்பார்.',
+    per:'ஒரு கடைக்கு · ஒரு முறை மட்டும்', nofee:'மாதக் கட்டணம் இல்லை',
+    priceHint:'ஒரு முறை செலுத்திய பிறகு, மெனுவை எத்தனை முறை வேண்டுமானாலும் மாற்றலாம்.',
+    getsTitle:'என்ன கிடைக்கும்',
+    g1:'ஒவ்வொரு கடைக்கும் தனி லிங்க் + தனி QR', g2:'தமிழ், English, हिन्दी, ଓଡ଼ିଆ, বাংলা — ஒரே பக்கத்தில்',
+    g3:'அச்சிடத் தயார் QR ஸ்டிக்கர் / டேபிள் கார்டு', g4:'விலையை மாற்ற வேண்டுமானால், ஒரு மெசேஜ் போதும்',
+    demoTitle:'இரண்டு டெமோ கடைகள்', demoNote:'இரண்டுக்கும் தனித்தனி லிங்க், தனித்தனி QR.',
+    open:'மெனு பார்க்க', howTitle:'எப்படி வேலை செய்கிறது',
+    s1:'உங்கள் மெனு', s1s:'உங்கள் கடையின் பெயர், வகைகள், விலைகள் — நாங்கள் பதிவேற்றுவோம்.',
+    s2:'QR ஸ்டிக்கர்', s2s:'டேபிள், கவுன்டர், பில் புத்தகம் — எங்கு வேண்டுமானாலும் ஒட்டலாம்.',
+    s3:'வாடிக்கையாளர் ஸ்கேன்', s3s:'மெனு உடனே திறக்கும். ஆர்டர், பேமெண்ட் இல்லை — மெனு மட்டும்.',
+    ctaTitle:'உங்கள் கடைக்கு QR மெனு வேண்டுமா?', ctaBody:'வாட்ஸ்அப்-ல் ஒரு மெசேஜ் அனுப்புங்கள். மெனு, லிங்க், QR — எல்லாம் தயார் செய்து தருகிறோம்.',
+    ctaBtn:'வாட்ஸ்அப்-ல் பேச', footLine:'QR மெனு · ஒரு முறை கட்டணம்',
+    contactWa:'வாட்ஸ்அப்', contactCall:'அழை'
+  },
+  en: {
+    menu:'Menu', call:'Call', whatsapp:'WhatsApp', loading:'Loading…',
+    errTitle:"Couldn't load the menu", errBody:'Check the connection and try again.', retry:'Try again',
+    nfTitle:'Shop not found', nfBody:'Please check the link.',
+    pricesNote:'Prices in ₹', menuOf:'Menu',
+    hero:'Your shop menu, one scan away', heroSub:'Customers scan the QR and read your menu in their own language.',
+    per:'per shop · one time', nofee:'No monthly fee',
+    priceHint:'Pay once, then change the menu as many times as you like.',
+    getsTitle:'What you get',
+    g1:'Its own link and its own QR for every shop', g2:'Tamil, English, हिन्दी, ଓଡ଼ିଆ, বাংলা — on one page',
+    g3:'Print-ready QR sticker / table card', g4:'Price changes whenever you need, by one message',
+    demoTitle:'Two demo shops', demoNote:'Each has its own link and its own QR.',
+    open:'Open menu', howTitle:'How it works',
+    s1:'Your menu', s1s:'Shop name, categories, prices — we set it up for you.',
+    s2:'QR sticker', s2s:'Table, counter, bill book — stick it anywhere.',
+    s3:'Customer scans', s3s:'The menu opens instantly. No ordering, no payment — menu only.',
+    ctaTitle:'Want a QR menu for your shop?', ctaBody:'Send a WhatsApp message. We set up the menu, the link and the QR.',
+    ctaBtn:'Chat on WhatsApp', footLine:'QR Menu · one-time price',
+    contactWa:'WhatsApp', contactCall:'Call'
+  }
+};
+// small chrome labels for the extra menu languages
+var EXTRA = {
+  hi:{menu:'मेन्यू', call:'कॉल', whatsapp:'व्हाट्सएप', pricesNote:'कीमत ₹ में', menuOf:'मेन्यू', loading:'लोड हो रहा है…', contactCall:'कॉल', contactWa:'व्हाट्सएप'},
+  or:{menu:'ମେନୁ', call:'କଲ', whatsapp:'ହ୍ୱାଟସଆପ', pricesNote:'ଦାମ ₹ ରେ', menuOf:'ମେନୁ', loading:'ଲୋଡ୍ ହେଉଛି…', contactCall:'କଲ', contactWa:'ହ୍ୱାଟସଆପ'},
+  bn:{menu:'মেনু', call:'কল', whatsapp:'হোয়াটসঅ্যাপ', pricesNote:'দাম ₹-এ', menuOf:'মেনু', loading:'লোড হচ্ছে…', contactCall:'কল', contactWa:'হোয়াটসঅ্যাপ'}
+};
+var LANG_LABEL = { ta:'தமிழ்', en:'English', hi:'हिन्दी', or:'ଓଡ଼ିଆ', bn:'বাংলা' };
+
+function t(lang, key){ return (T[lang] && T[lang][key]) || (EXTRA[lang] && EXTRA[lang][key]) || T.ta[key] || key; }
+
+/* ============================================================
+   HELPERS
+   ============================================================ */
+function esc(s){
+  return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){
+    return ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c];
+  });
+}
+function parseCSV(text){
+  var rows = [], row = [], field = '', inQ = false, i, c;
+  for (i = 0; i < text.length; i++){
+    c = text.charAt(i);
+    if (inQ){
+      if (c === '"'){ if (text.charAt(i+1) === '"'){ field += '"'; i++; } else { inQ = false; } }
+      else { field += c; }
+    } else {
+      if (c === '"') inQ = true;
+      else if (c === ','){ row.push(field); field = ''; }
+      else if (c === '\n'){ row.push(field); rows.push(row); row = []; field = ''; }
+      else if (c === '\r'){ /* skip */ }
+      else field += c;
+    }
+  }
+  if (field.length || row.length){ row.push(field); rows.push(row); }
+  return rows;
+}
+function toObjects(rows){
+  if (!rows.length) return [];
+  var head = rows[0].map(function(h){ return h.trim(); });
+  var out = [];
+  for (var i = 1; i < rows.length; i++){
+    var r = rows[i], o = {}, any = false;
+    for (var j = 0; j < head.length; j++){
+      var v = (r[j] == null ? '' : r[j]).trim();
+      o[head[j]] = v;
+      if (v) any = true;
+    }
+    if (any) out.push(o);
+  }
+  return out;
+}
+function csvUrl(tab){
+  return 'https://docs.google.com/spreadsheets/d/' + SHEET.id + '/gviz/tq?tqx=out:csv&sheet=' + encodeURIComponent(tab);
+}
+function getTab(tab, cacheKey){
+  var cached = null;
+  try {
+    var raw = localStorage.getItem('qm:' + cacheKey);
+    if (raw){ cached = JSON.parse(raw); }
+  } catch(e){}
+  var fresh = cached && (Date.now() - cached.at < 5 * 60 * 1000);
+  if (fresh) return Promise.resolve(cached.rows);
+  return fetch(csvUrl(tab), {cache:'no-store'}).then(function(r){
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    return r.text();
+  }).then(function(txt){
+    var rows = toObjects(parseCSV(txt));
+    if (!rows.length) throw new Error('empty');
+    try { localStorage.setItem('qm:' + cacheKey, JSON.stringify({at: Date.now(), rows: rows})); } catch(e){}
+    return rows;
+  }).catch(function(err){
+    if (cached) return cached.rows;   // weak connection: show what we already had
+    throw err;
+  });
+}
+function waNum(p){
+  var d = String(p || '').replace(/\D/g, '');
+  if (d.length === 10) return '91' + d;
+  if (d.length === 11 && d.charAt(0) === '0') return '91' + d.slice(1);
+  return d;
+}
+function param(name){
+  var m = new RegExp('[?&]' + name + '=([^&]*)').exec(location.search);
+  return m ? decodeURIComponent(m[1].replace(/\+/g, ' ')) : '';
+}
+function el(html){ var d = document.createElement('div'); d.innerHTML = html.trim(); return d.firstChild; }
+// first readable letter of a name, keeping Tamil/Devanagari vowel signs with it
+function mono1(s){
+  s = String(s || '').trim();
+  if (!s) return '·';
+  try {
+    if (window.Intl && Intl.Segmenter){
+      var it = new Intl.Segmenter(undefined, {granularity:'grapheme'}).segment(s)[Symbol.iterator]().next();
+      if (!it.done) return it.value.segment;
+    }
+  } catch(e){}
+  var chars = Array.from(s), out = chars[0] || '';
+  for (var i = 1; i < chars.length; i++){
+    var c = chars[i].codePointAt(0);
+    if ((c >= 0x0900 && c <= 0x0903) || (c >= 0x093A && c <= 0x094F) || (c >= 0x0951 && c <= 0x0957) ||
+        (c >= 0x0962 && c <= 0x0963) || (c >= 0x09BE && c <= 0x09CD) || (c >= 0x0A3E && c <= 0x0A4D) ||
+        (c >= 0x0B3E && c <= 0x0B4D) || (c >= 0x0B55 && c <= 0x0B57) || (c >= 0x0B62 && c <= 0x0B63) ||
+        (c >= 0x0BBE && c <= 0x0BCD) || (c >= 0x0BD7 && c <= 0x0BD7)){ out += chars[i]; }
+    else break;
+  }
+  return out;
+}
+var ICON = {
+  phone:'<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8.1 9.9a16 16 0 0 0 6 6l1.3-1.2a2 2 0 0 1 2.1-.5c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2z"/></svg>',
+  wa:'<svg class="ico" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 0 0-8.5 15.2L2 22l4.9-1.4A10 10 0 1 0 12 2zm5.3 14.1c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .1-1.7-.1a12 12 0 0 1-5.9-5.2c-.4-.7-.6-1.4-.5-2 0-.5.5-1.3.9-1.6.2-.2.4-.2.6-.2h.4c.2 0 .4 0 .6.5l.8 1.9c.1.2 0 .4-.1.5l-.5.6c-.1.1-.2.3-.1.5.4.9 1.4 2 2.4 2.4.2.1.4.1.5-.1l.6-.7c.1-.2.3-.2.5-.1l1.8.9c.2.1.3.2.3.4 0 .1 0 .7-.2 1.2z"/></svg>',
+  arrow:'<svg viewBox="0 0 24 24"><path d="M5 12h13M13 6l6 6-6 6"/></svg>',
+  check:'<svg viewBox="0 0 24 24"><path d="M4 12.5l5 5L20 6.5"/></svg>'
+};
+
+/* ============================================================
+   MENU PAGE
+   ============================================================ */
+function renderMenu(slug){
+  var app = document.getElementById('app');
+  var lang = currentLang();
+  document.documentElement.className = lang;
+  var keepScroll = window.__qmScroll || 0;
+  window.__qmScroll = 0;
+
+  Promise.all([getTab(SHEET.shops, 'shops'), getTab(SHEET.categories, 'categories'), getTab(SHEET.items, 'items')]).then(function(res){
+    var shops = res[0], catRows = res[1], items = res[2];
+    var shop = null;
+    for (var i = 0; i < shops.length; i++){
+      if ((shops[i].slug || '').toLowerCase() === slug.toLowerCase() && (shops[i].active || 'yes').toLowerCase() !== 'no'){ shop = shops[i]; break; }
+    }
+    if (!shop){ notFound(); return; }
+
+    var mine = items.filter(function(it){
+      return (it.shop || '').toLowerCase() === slug.toLowerCase() && (it.available || 'yes').toLowerCase() !== 'no';
+    });
+    mine.sort(function(a, b){ return (parseInt(a.sort, 10) || 0) - (parseInt(b.sort, 10) || 0); });
+
+    var langs = ['ta', 'en'];
+    ['hi', 'or', 'bn'].forEach(function(l){
+      if (mine.some(function(it){ return it['item_' + l]; })) langs.push(l);
+    });
+    if (langs.indexOf(lang) === -1) lang = 'ta';
+
+    var name = function(o, base){
+      return o[base + '_' + lang] || (lang !== 'ta' ? o[base + '_en'] : '') || o[base + '_ta'] || o[base + '_en'] || '';
+    };
+    var accent = /^#[0-9a-f]{6}$/i.test(shop.theme || '') ? shop.theme : '#9A3412';
+
+    document.title = name(shop, 'name') + ' · ' + t(lang, 'menu');
+    var metaD = document.querySelector('meta[name="description"]');
+    if (metaD) metaD.setAttribute('content', name(shop, 'name') + ' — ' + t(lang, 'menu'));
+
+    // categories of this shop, in the order the categories tab gives them
+    var catMap = {};
+    catRows.filter(function(c){ return (c.shop || '').toLowerCase() === slug.toLowerCase(); })
+      .sort(function(a, b){ return (parseInt(a.sort, 10) || 0) - (parseInt(b.sort, 10) || 0); })
+      .forEach(function(c){ if (c.key) catMap[c.key] = c; });
+    var catLabel = function(key){
+      var c = catMap[key];
+      if (!c) return key;
+      return c['name_' + lang] || (lang !== 'ta' ? c.name_en : '') || c.name_ta || c.name_en || key;
+    };
+    var cats = [], byCat = {};
+    mine.forEach(function(it){
+      var k = it.category || '';
+      if (!byCat[k]){ byCat[k] = []; cats.push(k); }
+      byCat[k].push(it);
+    });
+    var ordered = Object.keys(catMap).filter(function(k){ return byCat[k]; });
+    cats.forEach(function(k){ if (ordered.indexOf(k) === -1) ordered.push(k); });
+    cats = ordered;
+
+    var monogram = mono1(name(shop, 'name') || slug);
+
+    var langChips = langs.map(function(l){
+      return '<button class="chip" data-lang="' + l + '" aria-pressed="' + (l === lang) + '">' + esc(LANG_LABEL[l]) + '</button>';
+    }).join('');
+
+    var catNav = cats.length > 1 ? '<nav class="catnav">' + cats.map(function(k, i){
+      return '<a class="chip" href="#c' + i + '">' + esc(catLabel(k)) + '</a>';
+    }).join('') + '</nav>' : '';
+
+    var sections = cats.map(function(k, i){
+      var its = byCat[k];
+      var head = catLabel(k);
+      var lis = its.map(function(it){
+        var note = it['note_' + lang] || (lang !== 'ta' ? it.note_en : '') || it.note_ta || it.note_en || '';
+        var price = Number(String(it.price).replace(/[^\d.]/g, ''));
+        return '<li class="item"><div class="row"><span class="nm">' + esc(name(it, 'item')) + '</span><span class="dots"></span>'
+          + '<span class="pr">₹' + (isFinite(price) ? price : esc(it.price)) + '</span></div>'
+          + (note ? '<div class="note">' + esc(note) + '</div>' : '') + '</li>';
+      }).join('');
+      return '<section class="cat" id="c' + i + '"><h2>' + esc(head) + '</h2><ul class="items">' + lis + '</ul></section>';
+    }).join('');
+
+    var phone = shop.phone || shop.whatsapp || '';
+    var wa = shop.whatsapp || shop.phone || '';
+    var contact = '';
+    if (phone || wa){
+      contact = '<div class="contactbar">'
+        + (phone ? '<a class="btn btn-ghost" href="tel:+' + esc(waNum(phone)) + '">' + ICON.phone + esc(t(lang, 'contactCall')) + '</a>' : '')
+        + (wa ? '<a class="btn btn-solid" href="https://wa.me/' + esc(waNum(wa)) + '" target="_blank" rel="noopener">' + ICON.wa + esc(t(lang, 'contactWa')) + '</a>' : '')
+        + '</div>';
+    }
+
+    var metaBits = [];
+    var addr = name(shop, 'address'), hours = name(shop, 'hours');
+    if (addr) metaBits.push('<span>' + esc(addr) + '</span>');
+    if (hours) metaBits.push('<span>' + esc(hours) + '</span>');
+
+    var html = '<div class="' + (contact ? 'withbar' : '') + '" style="--accent:' + esc(accent) + ';--accent-soft:' + esc(accent) + '14">'
+      + '<div class="topbar"><div class="langs">' + langChips + '</div></div>'
+      + '<div class="wrap">'
+      + '<header class="shophead"><div class="mono">' + esc(monogram) + '</div><h1>' + esc(name(shop, 'name')) + '</h1>'
+      + (name(shop, 'tagline') ? '<p class="tag">' + esc(name(shop, 'tagline')) + '</p>' : '')
+      + (metaBits.length ? '<p class="meta">' + metaBits.join(' · ') + '</p>' : '')
+      + '</header>'
+      + catNav + sections
+      + '<div class="shopfoot">' + esc(t(lang, 'pricesNote')) + ' · <a href="./">' + esc(t(lang, 'menuOf')) + '</a></div>'
+      + '</div></div>' + contact;
+
+    app.innerHTML = html;
+    app.querySelectorAll('[data-lang]').forEach(function(b){
+      b.addEventListener('click', function(){
+        window.__qmScroll = window.scrollY;
+        pickLang(b.getAttribute('data-lang'));
+        renderMenu(slug);
+      });
+    });
+    window.scrollTo(0, keepScroll);
+  }).catch(function(){ showError(); });
+}
+
+function showError(){
+  document.getElementById('app').innerHTML = '<div class="wrap"><div class="msg"><strong>' + esc(T.ta.errTitle) + '</strong>'
+    + esc(T.ta.errBody) + '<br><button class="btn btn-ghost" onclick="location.reload()">' + esc(T.ta.retry) + '</button></div></div>';
+}
+function notFound(){
+  document.getElementById('app').innerHTML = '<div class="wrap"><div class="msg"><strong>' + esc(T.ta.nfTitle) + '</strong>'
+    + esc(T.ta.nfBody) + '<br><a class="btn btn-ghost" href="./">' + esc(T.ta.menu) + '</a></div></div>';
+}
+
+/* ============================================================
+   LANDING PAGE
+   ============================================================ */
+function renderLanding(){
+  var app = document.getElementById('app');
+  var lang = currentLang();
+  document.documentElement.className = lang;
+
+  Promise.all([
+    getTab(SHEET.shops, 'shops').catch(function(){ return []; }),
+    getTab(SHEET.settings, 'settings').catch(function(){ return []; })
+  ]).then(function(res){
+    var shops = res[0].filter(function(s){ return (s.active || 'yes').toLowerCase() !== 'no'; });
+    var set = {};
+    res[1].forEach(function(r){ if (r.key) set[r.key] = r.value; });
+    var product = set['product_name_' + lang] || set.product_name_ta || 'QR மெனு';
+    var contact = waNum(set.contact_whatsapp || DEFAULT_CONTACT);
+
+    document.title = product;
+    var base = location.origin + location.pathname;
+
+    var shopCards = shops.map(function(s){
+      var nm = s['name_' + lang] || s.name_ta || s.name_en || s.slug;
+      var tg = s['tagline_' + lang] || s.tagline_ta || s.tagline_en || '';
+      var accent = /^#[0-9a-f]{6}$/i.test(s.theme || '') ? s.theme : '#9A3412';
+      var url = base + '?shop=' + encodeURIComponent(s.slug);
+      return '<a class="shopcard" href="?shop=' + esc(encodeURIComponent(s.slug)) + '" style="--accent:' + esc(accent) + ';--accent-soft:' + esc(accent) + '14">'
+        + '<div class="top"><div class="mono">' + esc(mono1(nm)) + '</div>'
+        + '<div class="txt"><div class="nm2">' + esc(nm) + '</div>'
+        + (tg ? '<div class="tg">' + esc(tg) + '</div>' : '') + '</div></div>'
+        + '<div class="foot"><div class="url">' + esc('?shop=' + s.slug) + '</div>'
+        + '<div class="go">' + esc(t(lang, 'open')) + ICON.arrow + '</div></div></a>';
+    }).join('');
+
+    var langBtns = ['ta', 'en'].map(function(l){
+      return '<button class="chip" data-lang="' + l + '" aria-pressed="' + (l === lang) + '">' + esc(LANG_LABEL[l]) + '</button>';
+    }).join('');
+
+    app.innerHTML =
+      '<header class="hero"><div class="wrap">'
+        + '<div class="bar"><div class="brand"><span class="mk"><svg viewBox="0 0 64 64"><rect x="10" y="10" width="16" height="16" rx="4"/><rect x="38" y="10" width="16" height="16" rx="4"/><rect x="10" y="38" width="16" height="16" rx="4"/><rect x="34" y="34" width="8" height="8" rx="2"/><rect x="46" y="46" width="8" height="8" rx="2"/></svg></span>'
+        + esc(product) + '</div><div class="langs">' + langBtns + '</div></div>'
+        + '<h1>' + esc(t(lang, 'hero')) + '</h1>'
+        + '<p class="sub">' + esc(t(lang, 'heroSub')) + '</p>'
+      + '</div></header>'
+      + '<div class="wrap">'
+        + '<div class="pricecard">'
+          + '<div class="amount">' + esc(PRODUCT.currency) + PRODUCT.price + '</div>'
+          + '<div class="per">' + esc(t(lang, 'per')) + '</div>'
+          + '<div class="nofee">' + esc(t(lang, 'nofee')) + '</div>'
+          + '<p class="pricehint">' + esc(t(lang, 'priceHint')) + '</p>'
+        + '</div>'
+        + '<section class="block"><h2>' + esc(t(lang, 'getsTitle')) + '</h2><ul class="gets">'
+          + ['g1','g2','g3','g4'].map(function(k){
+              return '<li><span class="tick">' + ICON.check + '</span><span>' + esc(t(lang, k)) + '</span></li>';
+            }).join('')
+        + '</ul></section>'
+        + (shops.length ? '<section class="block"><h2>' + esc(t(lang, 'demoTitle')) + '</h2>'
+            + '<div class="shops">' + shopCards + '</div>'
+            + '<p class="pricehint" style="margin-top:10px">' + esc(t(lang, 'demoNote')) + '</p></section>' : '')
+        + '<section class="block"><h2>' + esc(t(lang, 'howTitle')) + '</h2><ol class="steps">'
+          + [['s1','s1s'],['s2','s2s'],['s3','s3s']].map(function(p, i){
+              return '<li><span class="n">' + (i + 1) + '</span><div><b>' + esc(t(lang, p[0])) + '</b><span class="s">' + esc(t(lang, p[1])) + '</span></div></li>';
+            }).join('')
+        + '</ol></section>'
+        + '<div class="cta"><p>' + esc(t(lang, 'ctaTitle')) + '<br>' + esc(t(lang, 'ctaBody')) + '</p>'
+          + '<a class="btn" href="https://wa.me/' + esc(contact) + '" target="_blank" rel="noopener">' + ICON.wa + esc(t(lang, 'ctaBtn')) + '</a></div>'
+        + '<footer class="pagefoot"><div class="fl"><a href="https://wa.me/' + esc(contact) + '" target="_blank" rel="noopener">' + esc(t(lang, 'contactWa')) + '</a>'
+          + '<a href="tel:+' + esc(contact) + '">' + esc(t(lang, 'contactCall')) + '</a></div>'
+          + esc(product) + ' · ' + esc(t(lang, 'footLine')) + '</footer>'
+      + '</div>';
+
+    app.querySelectorAll('[data-lang]').forEach(function(b){
+      b.addEventListener('click', function(){
+        pickLang(b.getAttribute('data-lang'));
+        renderLanding();
+      });
+    });
+  }).catch(function(){ showError(); });
+}
+
+function currentLang(){
+  var p = param('lang');
+  if (p && (T[p] || EXTRA[p])) return p;
+  var l = localStorage.getItem('qm:lang') || 'ta';
+  return (T[l] || EXTRA[l]) ? l : 'ta';
+}
+function pickLang(l){
+  try {
+    localStorage.setItem('qm:lang', l);
+    if (param('lang')){
+      var q = location.search.replace(/([?&])lang=[^&]*&?/, '$1').replace(/[?&]$/, '');
+      history.replaceState(null, '', location.pathname + (q && q !== '?' ? q : ''));
+    }
+  } catch(e){}
+}
+
+/* ============================================================
+   ROUTER
+   ============================================================ */
+var slug = param('shop');
+if (slug) renderMenu(slug); else renderLanding();
+
+})();
+</script>
+</body>
+</html>
