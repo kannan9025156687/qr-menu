@@ -217,7 +217,7 @@ var T = {
     getsTitle:'என்ன கிடைக்கும்',
     g1:'ஒவ்வொரு கடைக்கும் தனி லிங்க் + தனி QR', g2:'தமிழ், English, हिन्दी, ଓଡ଼ିଆ, বাংলা — ஒரே பக்கத்தில்',
     g3:'அச்சிடத் தயார் QR ஸ்டிக்கர் / டேபிள் கார்டு', g4:'விலையை மாற்ற வேண்டுமானால், ஒரு மெசேஜ் போதும்',
-    demoTitle:'இரண்டு டெமோ கடைகள்', demoNote:'இரண்டுக்கும் தனித்தனி லிங்க், தனித்தனி QR.',
+    demoTitle:'டெமோ கடைகள்', demoNote:'ஒவ்வொன்றுக்கும் தனித்தனி லிங்க், தனித்தனி QR.',
     open:'மெனு பார்க்க', howTitle:'எப்படி வேலை செய்கிறது',
     s1:'உங்கள் மெனு', s1s:'உங்கள் கடையின் பெயர், வகைகள், விலைகள் — நாங்கள் பதிவேற்றுவோம்.',
     s2:'QR ஸ்டிக்கர்', s2s:'டேபிள், கவுன்டர், பில் புத்தகம் — எங்கு வேண்டுமானாலும் ஒட்டலாம்.',
@@ -237,7 +237,7 @@ var T = {
     getsTitle:'What you get',
     g1:'Its own link and its own QR for every shop', g2:'Tamil, English, हिन्दी, ଓଡ଼ିଆ, বাংলা — on one page',
     g3:'Print-ready QR sticker / table card', g4:'Price changes whenever you need, by one message',
-    demoTitle:'Two demo shops', demoNote:'Each has its own link and its own QR.',
+    demoTitle:'Demo shops', demoNote:'Each has its own link and its own QR.',
     open:'Open menu', howTitle:'How it works',
     s1:'Your menu', s1s:'Shop name, categories, prices — we set it up for you.',
     s2:'QR sticker', s2s:'Table, counter, bill book — stick it anywhere.',
@@ -501,7 +501,10 @@ function renderLanding(){
     getTab(SHEET.shops, 'shops').catch(function(){ return []; }),
     getTab(SHEET.settings, 'settings').catch(function(){ return []; })
   ]).then(function(res){
-    var shops = res[0].filter(function(s){ return (s.active || 'yes').toLowerCase() !== 'no'; });
+    var live = res[0].filter(function(s){ return (s.active || 'yes').toLowerCase() !== 'no'; });
+    // only shops marked demo=yes are listed here, so client shops are not advertised
+    var onlyDemo = live.filter(function(s){ return (s.demo || '').toLowerCase() === 'yes'; });
+    var shops = onlyDemo.length ? onlyDemo : live;
     var set = {};
     res[1].forEach(function(r){ if (r.key) set[r.key] = r.value; });
     var product = set['product_name_' + lang] || set.product_name_ta || 'QR மெனு';
