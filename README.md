@@ -23,7 +23,7 @@ by nature (it is what customers scan to see). Only edit it from the account that
 
 | Tab | What it holds |
 | --- | --- |
-| `shops` | one row per shop: `slug`, `name_ta`, `name_en`, `tagline_ta`, `tagline_en`, `address_ta`, `address_en`, `hours_ta`, `hours_en`, `phone`, `whatsapp`, `theme` (accent colour, `#RRGGBB`), `active` (`yes`/`no`) |
+| `shops` | one row per shop: `slug`, `name_ta`, `name_en`, `tagline_ta`, `tagline_en`, `address_ta`, `address_en`, `hours_ta`, `hours_en`, `phone`, `whatsapp`, `theme` (accent colour, `#RRGGBB`), `active` (`yes`/`no`), `demo` (`yes`/`no`) |
 | `categories` | `shop`, `key`, `name_ta`, `name_en`, `name_hi`, `name_or`, `name_bn`, `sort` |
 | `items` | `shop`, `category` (a category `key`), `item_ta`, `item_en`, `item_hi`, `item_or`, `item_bn`, `price`, `available` (`yes`/`no`), `note_ta`, `note_en`, `sort` |
 | `settings` | `product_name_ta`, `product_name_en`, `contact_whatsapp`, `contact_name` |
@@ -37,6 +37,10 @@ Edit the `price` cell for that item in `items`. The page picks it up on the next
 2. `categories`: that shop's categories, with a `key` each and a `sort` order.
 3. `items`: its items, each pointing at a category `key`.
 4. Share the shop's link `.../?shop=<slug>` and print its QR.
+
+### Which shops appear on the home page
+Only shops with `demo` = `yes` are listed on the home page, so a client's shop is never advertised
+there. If no shop is marked `demo`, the home page lists every active shop.
 
 ### Hide an item or a shop
 Set `available` / `active` to `no`. Nothing is deleted.
